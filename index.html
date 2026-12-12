@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Push-Up Tracker</title>
+<meta name="theme-color" content="#1f7a5c">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAC3ElEQVR4nO3dQVLbMABAUej0HnCwchFY9yS9WI/SRTdp4FMSy7Ecv7eDAZEZ/0giWOTx6fXHA3zk29YPgHmJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQO0vetHwDX+P3z1/tPPr+9jP0pj0+vP8aOyHo+bOK9UZVYVnbji2Vc9JWfE8c+XHq9h/Qhjh247kov70Mcs1tyjRf2IY6pLX/2LxlBHPMata+8ehxxkMRBEsekRq0pS0YTB0kcJHGQxEESB0kcJHFMauydO9eNJg6SOEjimNeoleXqcdxgPJGxL5n/taQwcWxpjRpOLZx7xHFTa9dwavmqJI4V3TKFM0P2K+IYacMaTo3ayYpjkU1qeH57uc2JN3FcYJKJ4WGFDj4kjs/MU8MmxPGPg9dw5tBxSOFzxzplfzc12HMMcDc1bOKu4pDCWPuOQw2r2lkch63hNpuMM1PHIYVtzRWHGqaycRxqmNlN45DCvqwbhxp2ba49x37dRw1nxHGNu0zhPXF8yUFqOLP6H952uu04Zg1nzBwPD1IIB41DDV9xlDjUcIX7jEMKQ9xbHLIYyCl7kjhIqy8rdTzrv991+uFOXyzZu1n2HPYKE9omDinswo3iUMMe3WJDqoyd8tsKSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRr5z1scPZrNwlu7zRwkcZDEQRIHSRwkcZCO9QaAXMTMQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRykP+lXfoENCKcIAAAAAElFTkSuQmCC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Push-Ups">
+<style>
+  :root{
+    --bg:#f6f5f1; --card:#ffffff; --ink:#1d2320; --muted:#6a736e; --line:#e3e1da;
+    --accent:#1f7a5c; --accent-soft:#d9efe6; --warn:#c2571a; --today:#1d2320;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#141816; --card:#1c211f; --ink:#ecefed; --muted:#94a09a; --line:#2c3331;
+      --accent:#4cc9a0; --accent-soft:#20372f; --warn:#f08a4b; --today:#ecefed; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  h1{font-size:1.4rem;margin:0}
+  .nav{display:flex;align-items:center;gap:8px}
+  .nav .month{min-width:9.5rem;text-align:center;font-weight:600}
+  button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:40px}
+  button:hover{border-color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .stat .k{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .stat .v{font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+  .card h2{font-size:1rem;margin:0 0 10px}
+  .goalrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:.92rem}
+  .goalrow input{width:90px}
+  input[type=number]{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:40px}
+  .bar{height:12px;background:var(--bg);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+  .bar>i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+  svg{width:100%;height:auto;display:block}
+  .axis{fill:var(--muted);font-size:11px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:6px}
+  .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--accent)}
+  .legend .pace::before{background:none;border-top:2px dashed var(--warn);height:0;width:14px;border-radius:0;vertical-align:3px}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .dow{font-size:.75rem;color:var(--muted);text-align:center;padding-bottom:2px}
+  .day{min-height:58px;padding:6px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;border-radius:10px}
+  .day .n{font-size:.75rem;color:var(--muted)}
+  .day .c{font-weight:700;font-size:1.05rem;font-variant-numeric:tabular-nums}
+  .day.has{background:var(--accent-soft);border-color:transparent}
+  .day.today{border:2px solid var(--today)}
+  .day.sel{outline:3px solid var(--accent);outline-offset:1px}
+  .day.future{opacity:.55}
+  .blank{visibility:hidden}
+  .editor{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .editor .date{font-weight:600;min-width:11rem}
+  .editor .big{font-size:2rem;font-weight:800;min-width:3.5ch;text-align:center;font-variant-numeric:tabular-nums}
+  .editor input{width:90px}
+  .quick{display:flex;gap:6px;flex-wrap:wrap}
+  .primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){ .primary{color:#0b1a14} }
+  .note{font-size:.8rem;color:var(--muted);margin-top:10px}
+  @media (max-width:520px){ .day{min-height:50px;padding:4px} .cal{gap:4px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Push-Up Tracker</h1>
+    <div class="nav">
+      <button id="prev" aria-label="Previous month">‹</button>
+      <div class="month" id="monthLabel" aria-live="polite"></div>
+      <button id="next" aria-label="Next month">›</button>
+      <button id="todayBtn">Today</button>
+    </div>
+  </header>
+
+  <section class="stats" id="stats"></section>
+
+  <section class="card">
+    <h2>Monthly goal</h2>
+    <div class="goalrow">
+      <label for="goalInput">Goal for this month:</label>
+      <input type="number" id="goalInput" min="0" step="10" inputmode="numeric">
+      <span id="goalText"></span>
+    </div>
+    <div class="bar" role="progressbar" aria-label="Goal progress" id="goalBar"><i id="goalFill"></i></div>
+  </section>
+
+  <section class="card">
+    <h2>Push-ups per day</h2>
+    <div id="chart"></div>
+    <div class="legend"><span>Push-ups</span><span class="pace" id="paceLegend">Daily pace needed for goal</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Log a day</h2>
+    <div class="editor">
+      <div class="date" id="selDate"></div>
+      <button id="minus" aria-label="Subtract one">−1</button>
+      <div class="big" id="selCount">0</div>
+      <div class="quick">
+        <button data-add="1">+1</button><button data-add="5">+5</button>
+        <button data-add="10">+10</button><button data-add="25">+25</button>
+      </div>
+      <input type="number" id="setInput" min="0" inputmode="numeric" placeholder="Total" aria-label="Set total for the day">
+      <button class="primary" id="setBtn">Set</button>
+    </div>
+    <div class="note" id="saveNote"></div>
+  </section>
+
+  <section class="card">
+    <h2>Backup</h2>
+    <div class="editor">
+      <button id="exportBtn">Export backup</button>
+      <button id="importBtn">Import backup</button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+    </div>
+    <div class="note">Data is saved on this device only. Export a backup now and then, or to move to a new phone.</div>
+  </section>
+
+  <section class="card">
+    <h2>Calendar</h2>
+    <div class="cal" id="cal"></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  var DEFAULT_GOAL=1000;
+
+  var days={};        // "YYYY-MM-DD" -> count
+  var goals={};       // "YYYY-MM" -> goal
+  var now=new Date();
+  var todayKey=key(now);
+  var view={y:now.getFullYear(),m:now.getMonth()};
+  var selected=todayKey;
+  var store=null;     // db collection when available
+  var $=function(id){return document.getElementById(id)};
+
+  function pad(n){return n<10?"0"+n:""+n}
+  function key(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+  function mkey(y,m){return y+"-"+pad(m+1)}
+  function dim(y,m){return new Date(y,m+1,0).getDate()}
+  function parse(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+  function nice(k){var d=parse(k);return DOW[d.getDay()]+", "+MONTHS[d.getMonth()].slice(0,3)+" "+d.getDate()+", "+d.getFullYear()}
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+  /* ---------- storage: signed-in db if available, localStorage fallback ---------- */
+  function lsLoad(){
+    try{
+      var d=JSON.parse(localStorage.getItem("pushups.days")||"{}");
+      var g=JSON.parse(localStorage.getItem("pushups.goals")||"{}");
+      if(d&&typeof d==="object")days=d; if(g&&typeof g==="object")goals=g;
+    }catch(e){}
+  }
+  function lsSave(){
+    try{
+      localStorage.setItem("pushups.days",JSON.stringify(days));
+      localStorage.setItem("pushups.goals",JSON.stringify(goals));
+    }catch(e){}
+  }
+  var saveTimers={};
+  function persistDay(k){
+    lsSave();
+    if(!store)return;
+    clearTimeout(saveTimers[k]);
+    saveTimers[k]=setTimeout(function(){
+      var ref=store.doc("d-"+k);
+      var p=days[k]>0?ref.set({date:k,count:days[k]}):ref.delete();
+      Promise.resolve(p).then(function(){note("Saved")},function(){note("Could not sync; kept on this device")});
+    },350);
+  }
+  function persistGoal(mk){
+    lsSave();
+    if(!store)return;
+    Promise.resolve(store.doc("g-"+mk).set({month:mk,goal:goals[mk]})).catch(function(){});
+  }
+  function note(t){$("saveNote").textContent=t}
+
+  /* ---------- state helpers ---------- */
+  function setDay(k,n){
+    n=Math.max(0,Math.min(100000,Math.round(+n||0)));
+    if(n>0)days[k]=n; else delete days[k];
+    persistDay(k); render();
+  }
+  function monthData(){
+    var n=dim(view.y,view.m),arr=[];
+    for(var d=1;d<=n;d++){var k=view.y+"-"+pad(view.m+1)+"-"+pad(d);arr.push({d:d,k:k,c:days[k]||0})}
+    return arr;
+  }
+  function goal(){var g=goals[mkey(view.y,view.m)];return g==null?DEFAULT_GOAL:g}
+
+  /* ---------- render ---------- */
+  function render(){
+    var data=monthData(),n=data.length;
+    $("monthLabel").textContent=MONTHS[view.m]+" "+view.y;
+
+    var total=0,logged=0,best=0,bestD=0;
+    data.forEach(function(x){total+=x.c;if(x.c>0)logged++;if(x.c>best){best=x.c;bestD=x.d}});
+    // streak: consecutive logged days ending today (or latest day in month shown)
+    var streak=0,endIdx=n-1,tm=mkey(now.getFullYear(),now.getMonth());
+    if(mkey(view.y,view.m)===tm)endIdx=now.getDate()-1;
+    else if(new Date(view.y,view.m,1)>now)endIdx=-1;
+    var i=endIdx;
+    if(i>=0&&data[i].c===0&&mkey(view.y,view.m)===tm)i--; // today not logged yet doesn't break streak
+    for(;i>=0&&data[i].c>0;i--)streak++;
+    var elapsed=Math.max(1,endIdx+1);
+    var avg=logged?Math.round(total/logged):0;
+
+    var stats=$("stats");stats.textContent="";
+    [["Total",total.toLocaleString()],["Best day",best?best+" (day "+bestD+")":"—"],["Avg / active day",avg||"—"],["Days logged",logged+" / "+n],["Streak",streak+(streak===1?" day":" days")]]
+    .forEach(function(p){var s=el("div","stat");s.appendChild(el("div","k",p[0]));s.appendChild(el("div","v",String(p[1])));stats.appendChild(s)});
+
+    var g=goal();
+    if(document.activeElement!==$("goalInput"))$("goalInput").value=g;
+    var pct=g>0?Math.min(100,Math.round(total/g*100)):0;
+    $("goalFill").style.width=pct+"%";
+    $("goalBar").setAttribute("aria-valuenow",pct);
+    $("goalText").textContent=total.toLocaleString()+" of "+g.toLocaleString()+" ("+pct+"%)"+(g>total?" · "+(g-total).toLocaleString()+" to go":" · goal reached 🎉");
+
+    drawChart(data,g);
+    drawCal(data);
+    drawEditor();
+  }
+
+  function drawChart(data,g){
+    var W=760,H=240,L=38,R=8,T=12,B=26,n=data.length;
+    var max=Math.max.apply(null,data.map(function(x){return x.c}));
+    var pace=g>0?g/n:0;
+    var top=Math.max(10,Math.ceil(Math.max(max,pace)*1.15/10)*10);
+    var iw=W-L-R,ih=H-T-B,bw=iw/n;
+    var NS="http://www.w3.org/2000/svg";
+    var svg=document.createElementNS(NS,"svg");
+    svg.setAttribute("viewBox","0 0 "+W+" "+H);
+    svg.setAttribute("role","img");
+    svg.setAttribute("aria-label","Bar chart of push-ups per day for "+MONTHS[view.m]+" "+view.y);
+    function add(tag,attrs,text){var e=document.createElementNS(NS,tag);for(var a in attrs)e.setAttribute(a,attrs[a]);if(text!=null)e.textContent=text;svg.appendChild(e);return e}
+    var Y=function(v){return T+ih-(v/top)*ih};
+    for(var t=0;t<=4;t++){
+      var v=Math.round(top*t/4),y=Y(v);
+      add("line",{x1:L,x2:W-R,y1:y,y2:y,stroke:"var(--line)","stroke-width":1});
+      add("text",{x:L-6,y:y+4,"text-anchor":"end","class":"axis"},String(v));
+    }
+    data.forEach(function(x,i){
+      var h=(x.c/top)*ih,xx=L+i*bw+bw*0.15;
+      var r=add("rect",{x:xx,y:T+ih-h,width:bw*0.7,height:Math.max(h,0),rx:2,fill:"var(--accent)",opacity:x.k===selected?1:0.82,style:"cursor:pointer"});
+      var tt=document.createElementNS(NS,"title");tt.textContent=MONTHS[view.m].slice(0,3)+" "+x.d+": "+x.c;r.appendChild(tt);
+      r.addEventListener("click",function(){selected=x.k;render()});
+      if(x.c>0&&bw>14)add("text",{x:L+i*bw+bw/2,y:T+ih-h-3,"text-anchor":"middle","class":"axis"},String(x.c));
+      if(x.d===1||x.d%5===0)add("text",{x:L+i*bw+bw/2,y:H-8,"text-anchor":"middle","class":"axis"},String(x.d));
+      if(x.k===selected)add("rect",{x:L+i*bw,y:T+ih,width:bw,height:3,fill:"var(--ink)"});
+    });
+    if(pace>0)add("line",{x1:L,x2:W-R,y1:Y(pace),y2:Y(pace),stroke:"var(--warn)","stroke-width":2,"stroke-dasharray":"6 4"});
+    var box=$("chart");box.textContent="";box.appendChild(svg);
+    $("paceLegend").textContent=pace>0?"Pace for goal: "+(Math.round(pace*10)/10)+"/day":"No goal set";
+  }
+
+  function drawCal(data){
+    var cal=$("cal");cal.textContent="";
+    DOW.forEach(function(d){cal.appendChild(el("div","dow",d))});
+    var first=new Date(view.y,view.m,1).getDay();
+    for(var i=0;i<first;i++)cal.appendChild(el("div","blank"));
+    data.forEach(function(x){
+      var b=el("button","day"+(x.c>0?" has":"")+(x.k===todayKey?" today":"")+(x.k===selected?" sel":"")+(x.k>todayKey?" future":""));
+      b.type="button";
+      b.setAttribute("aria-label",nice(x.k)+": "+x.c+" push-ups");
+      b.appendChild(el("span","n",String(x.d)));
+      b.appendChild(el("span","c",x.c?String(x.c):"·"));
+      b.addEventListener("click",function(){selected=x.k;render();$("setInput").focus({preventScroll:true})});
+      cal.appendChild(b);
+    });
+  }
+
+  function drawEditor(){
+    $("selDate").textContent=nice(selected)+(selected===todayKey?" (today)":"");
+    $("selCount").textContent=days[selected]||0;
+  }
+
+  /* ---------- events ---------- */
+  function shift(delta){
+    var d=new Date(view.y,view.m+delta,1);view.y=d.getFullYear();view.m=d.getMonth();
+    var sd=parse(selected);
+    if(sd.getFullYear()!==view.y||sd.getMonth()!==view.m){
+      selected=(view.y===now.getFullYear()&&view.m===now.getMonth())?todayKey:mkey(view.y,view.m)+"-01";
+    }
+    render();
+  }
+  $("prev").onclick=function(){shift(-1)};
+  $("next").onclick=function(){shift(1)};
+  $("todayBtn").onclick=function(){view={y:now.getFullYear(),m:now.getMonth()};selected=todayKey;render()};
+  $("minus").onclick=function(){setDay(selected,(days[selected]||0)-1)};
+  Array.prototype.forEach.call(document.querySelectorAll("[data-add]"),function(b){
+    b.onclick=function(){setDay(selected,(days[selected]||0)+ +b.getAttribute("data-add"))};
+  });
+  function doSet(){var v=$("setInput").value;if(v==="")return;setDay(selected,v);$("setInput").value=""}
+  $("setBtn").onclick=doSet;
+  $("setInput").addEventListener("keydown",function(e){if(e.key==="Enter")doSet()});
+  $("goalInput").addEventListener("change",function(){
+    var v=Math.max(0,Math.round(+this.value||0));goals[mkey(view.y,view.m)]=v;persistGoal(mkey(view.y,view.m));render();
+  });
+
+  /* ---------- boot: render now, then light up synced storage ---------- */
+  lsLoad();
+  render();
+
+  /* ---------- backup ---------- */
+  $("exportBtn").onclick=function(){
+    var blob=new Blob([JSON.stringify({days:days,goals:goals},null,2)],{type:"application/json"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download="pushups-backup-"+todayKey+".json";document.body.appendChild(a);a.click();a.remove();
+  };
+  $("importBtn").onclick=function(){$("importFile").click()};
+  $("importFile").onchange=function(){
+    var f=this.files[0];if(!f)return;var r=new FileReader();
+    r.onload=function(){try{
+      var o=JSON.parse(r.result);
+      if(o.days&&typeof o.days==="object"){days=o.days;goals=o.goals||{};lsSave();render();note("Backup imported")}
+      else note("That file isn't a push-up backup");
+    }catch(e){note("Could not read that file")}};
+    r.readAsText(f);this.value="";
+  };
+})();
+</script>
+</body>
+</html>
